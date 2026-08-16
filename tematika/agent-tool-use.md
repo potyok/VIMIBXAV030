@@ -19,3 +19,5 @@ Ez a fejezet az MI-ágensek környezetében végzett, külső eszközöket igén
 > - ismétlődő feladatokat automatizáljanak,
 > - hozzáférjenek külső szolgáltatásokhoz,
 > - komplex munkafolyamatokat támogassanak
+
+![Eszközhívás folyamata]({{ site.baseurl }}/assets/tool-mechanism.gif)
