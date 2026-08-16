@@ -24,7 +24,7 @@ Ez a fejezet az MI-ágensek környezetében végzett, külső eszközöket igén
 
 ![Eszközhívás folyamata]({{ site.baseurl }}/assets/tool-mechanism.gif)
 
-## Gyakorlati példák
+## Gyakorlati példák - Eszköz fejlesztés
 
 A következőkben néhány gyakorlati példát láthatunk arról, hogyan lehet eszközöket definiálni az LLM-ek számára, amelyeket működésük során fel tudnak használni egy-egy felhasználói kérés kiszolgálására.
 
@@ -110,7 +110,7 @@ print(response.model_dump_json(indent=2))
 print("\n" + response.output_text)
 ```
 
-### 2) Eszköz definiálása 2.0
+### 2) Eszközök definiálása 2.0
 
 Most pedig nézzük meg, hogyan lehet az eszközdefiniálást sokkal letisztultabban megvalósítani, ehhez használjuk a Python-ban jólismert `decorator`-okat, amelyekkel becsomagolhatjuk és kiegészíthetjük a függvényeink működését felesleges kódsorok írása nélkül.
 
@@ -123,6 +123,89 @@ def get_weather(location: str):
     return { 'loc': location, 'temp': 10 }
 ```
 
+## Model Context Protocol
+
+Miután megismerkedtünk azzal, hogyan készíthetünk különféle eszközöket az LLM-ágenseink számára, itt az idő, hogy szót ejtsünk a **Model Context Protocol**-ról (MCP) is. Az MCP egységesíti az eszközök fejlesztését továbbá lehetővé teszi, hogy egy egységes interfészen keresztül legyenek elérhetőek a különféle modellek számára. Az MCP-t az **Antrophic** dolgozta ki és megjelenítését követően nagyon gyorsan elterjedt, hiszen jelentősen megkönnyíti az LLM-ágens alapú rendszerek fejlesztését.
+
+## MCP architektúra
+
+Az MCP a kliens-szerver architektúrára épít, ahol a szerver futhat akár lokálisan vagy távoli szerverként (remote) is. A kliens és a szerver közötti kommunikáció megvalósulhat HTTP-feletti kommunikációval vagy a standard bemenet/kimenet (stdio) használatával.
+
+![Model Context Protocol]({{ site.baseurl }}/assets/mcp-architecture.png)
+
+## MCP primitívek
+
+{: .note }
+
+> Az MCP 3 különböző primitívet definiál, amelyek az MCP szolgáltatásait hívatottak reprezentálni:
+>
+> 1. **eszközök** (tools): funkcionális műveletek, API hívások becsomagolva,
+> 2. **erőforrások** (resources): adatforrások, amelyeket a modellek a kontextusukban felhasználhatnak,
+> 3. **promptok**: újra felhasználható promptok gyűjteménye
+
+## Gyakorlati példák - MCP
+
+A következőkben egy egyszerű számolási feladatok megvalósítására alkalmas MCP szervert fogunk készíteni, amelynek a neve legyen `Calculator`. Ezen MCP szerver két eszközt definiál: az összeadást (`add`) és a szorzást (`multiply`). A szerver elkészítéséhez **FastMCP** Python-alapú implementációt fogjuk használni.
+
+```python
+from mcp.server.fastmcp import FastMCP
+
+mcp = FastMCP("Calculator", json_response=True)
+
+@mcp.tool()
+def add(a: int, b: int) -> int:
+    """Add two numbers"""
+    return a + b
+
+@mcp.tool()
+def multiply(a: int, b: int) -> int:
+    """Multiply two numbers"""
+    return a * b
+```
+
+Mint ahogy a fenti kód példából láthatjuk a `Calculator` MCP szerver elkészítését igen egyszerűen megtehetjük. Itt is kihasználjuk az eszközök definiálása során, hogy a sémájukat automatikusan generáljuk a `@mcp.tool()` decorator segítségével.
+
+### Promptok és erőforrások
+
+Most egészítsük ki a fenti `Calcualtor` MCP szerverünket egy prompttal (`@mcp.prompt`) és definiáljunk egy erőforrást (`@mcp.resource`) is, amely segítségével különféle matematikai állandókra adunk 10 tizedesjegyre pontos közelítő értékeket.
+
+```python
+@mcp.prompt(name="complex_calculation_example", description="Complex calculation example")
+def get_complex_calculation_example():
+    return [
+        base.UserMessage("Calculate the result of 4 + 2 * 3!"),
+        base.AssistantMessage(
+            "First, I have to call the `multiply` tool with 2 and 3. "
+            "When I get the result of 2 * 3, I have to call `add` with 4 and that result to get the final answer."
+        )
+    ]
+
+@mcp.resource("math://constants")
+def get_constants():
+    """Get values of mathematical constants accurate to 10 decimal places"""
+    return {
+        'pi': 3.1415926535,
+        'e': 2.7182818284
+    }
+```
+
+### MCP szerver használata
+
+Miután már elkészítettük az MCP szerverünket már csak az LLM-ágensünk számára kell megadnunk az elérhetőségét, hogy használatba vegye. Az LLM-ágens definiálásához használjuk a [**PydanticAI**](https://pydantic.dev/docs/ai/overview/) keretrendszert:
+
+```python
+from pydantic_ai import Agent
+from pydantic_ai.toolsets.fastmcp import FastMCPToolset
+
+toolset = FastMCPToolset("<MCP_HOST>:<MCP_PORT>/mcp")
+
+math_agent = Agent("openai:gpt-4o-mini", toolsets=[toolset])
+```
+
+{: .warning }
+
+> Az MCP szerver elérése attól függ, hogy milyen kommunikációs módon (HTTP/stdio) indítottuk el, ezért mindig annak megfelelően kell beállítani az ágens számára az elérhetőségét.
+
 ---
 
 ## Hivatkozások és források
@@ -134,3 +217,11 @@ def get_weather(location: str):
 [2] **PydanticAI:** [Funtion Tools](https://pydantic.dev/docs/ai/tools-toolsets/tools/)
 
 > Gyakorlati példák a Pydantic AI eszközdefiniálási módjaira.
+
+[3] **Antrophic:** [Python SDK](https://github.com/modelcontextprotocol/python-sdk)
+
+> Az MCP hivatalos Python implementációja.
+
+[4] **PydanticAI:** [MCPToolset](https://pydantic.dev/docs/ai/api/pydantic-ai/mcp/#pydantic_ai.mcp.MCPToolset)
+
+> Dokumentáció és használati példák az MCP szerverek elérésére PydanticAI keretrendszerben.
