@@ -122,3 +122,15 @@ def get_weather(location: str):
     """Get the current weather conditions for a specific location."""
     return { 'loc': location, 'temp': 10 }
 ```
+
+---
+
+## Hivatkozások és források
+
+[1] **OpenAI:** [Function calling](https://developers.openai.com/api/docs/guides/function-calling)
+
+> Gyakorlati példák különféle eszközdefiniálási módokra.
+
+[2] **PydanticAI:** [Funtion Tools](https://pydantic.dev/docs/ai/tools-toolsets/tools/)
+
+> Gyakorlati példák a Pydantic AI eszközdefiniálási módjaira.
