@@ -24,7 +24,7 @@ Ez a fejezet az MI-ágensek környezetében végzett, külső eszközöket igén
 
 ![Eszközhívás folyamata]({{ site.baseurl }}/assets/tool-mechanism.gif)
 
-## Gyakorlati példák - Eszköz fejlesztés
+## Gyakorlati példák - Eszközfejlesztés
 
 A következőkben néhány gyakorlati példát láthatunk arról, hogyan lehet eszközöket definiálni az LLM-ek számára, amelyeket működésük során fel tudnak használni egy-egy felhasználói kérés kiszolgálására.
 
