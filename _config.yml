@@ -5,3 +5,11 @@ url: "https://potyok.github.io/VIMIBXAV030"
 title: BMEVIMIBXAV030
 
 nav_enabled: true
+
+callouts:
+  note:
+    title: Megjegyzés
+    color: blue
+  warning:
+    title: Figyelem
+    color: red

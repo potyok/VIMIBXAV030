@@ -1,0 +1,22 @@
+// Diagrams are drawn for a white background, keep it in dark mode as well
+.main-content img {
+  background-color: #fff;
+  border-radius: 8px;
+}
+
+.theme-toggle {
+  align-self: center;
+  margin: 0 1rem;
+  white-space: nowrap;
+}
+
+// The default callout colors are too dark to read in dark mode
+@each $name, $color in (note: #7db8f7, warning: #f79a9a) {
+  html[data-theme="dark"] .main-content blockquote.#{$name} {
+    border-color: $color;
+
+    &::before {
+      color: $color;
+    }
+  }
+}
