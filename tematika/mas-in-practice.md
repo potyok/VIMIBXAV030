@@ -11,7 +11,7 @@ Ez a fejezet valós esettanulmányokon keresztül mutatja be a multiágens rends
 
 ## Gyakorlati példák
 
-A következőkben megnézzük, hogyan tudunk létrehozni az A2A SDK segítségével egy multiágens rendszert, amelyben 3 ágens fog szerepelni: a `WeatherAgent`, a `FlightBookingAgent` és a `TripPlannerAgent`. A `WeatherAgent` képes lekérdezni az időjárási előrejelzéseket, illetve válaszolni időjárással kapcsolatos kérdésekre. A `FlighBookingAgent` repülőjegyet tud foglalkozni, amely kielégíti a felhasználói igényeket. Legvégül pedig a `TripPlannerAgent` feladata, hogy egy utazás foglalást lebonyolítson a felhasználó igényeinek megfelelően, ehhez a `WeatherAgent` és `FlightBookingAgent` ágensekkel kell kommunikálnia.
+A következőkben megnézzük, hogyan tudunk létrehozni az A2A SDK segítségével egy multiágens rendszert, amelyben 3 ágens fog szerepelni: a `WeatherAgent`, a `FlightBookingAgent` és a `TripPlannerAgent`. A `WeatherAgent` képes lekérdezni az időjárási előrejelzéseket, illetve válaszolni időjárással kapcsolatos kérdésekre. A `FlightBookingAgent` repülőjegyet tud foglalni, amely kielégíti a felhasználói igényeket. Legvégül pedig a `TripPlannerAgent` feladata, hogy egy utazás foglalást lebonyolítson a felhasználó igényeinek megfelelően, ehhez a `WeatherAgent` és `FlightBookingAgent` ágensekkel kell kommunikálnia.
 
 {: .warning }
 
@@ -19,7 +19,7 @@ A következőkben megnézzük, hogyan tudunk létrehozni az A2A SDK segítségé
 
 ### WeatherAgent
 
-Elsőlépésként definiáljuk a **PydanticAI** keretrendszer segítségével a `WeatherAgent` ágensünket, amely egy távoli (remote) MCP szervert használ ahhoz, hogy időjárással kapcsolatos kérdésekre válaszoljon (tételezzük fel, hogy ez az MCP szerver a `http://localhost:8000/mcp` URL-n keresztül érhető el).
+Első lépésként definiáljuk a **PydanticAI** keretrendszer segítségével a `WeatherAgent` ágensünket, amely egy távoli (remote) MCP szervert használ ahhoz, hogy időjárással kapcsolatos kérdésekre válaszoljon (tételezzük fel, hogy ez az MCP szerver a `http://localhost:8000/mcp` URL-n keresztül érhető el).
 
 ```python
 from pydantic_ai import Agent
@@ -81,7 +81,7 @@ weather_agent_card = AgentCard(
 )
 ```
 
-Legvégül definiáljuk a `WeatherExecutor`-t, amely majd kezelni fogjuk az **A2A** üzeneteket.
+Legvégül definiáljuk a `WeatherExecutor`-t, amely majd kezelni fogja az **A2A** üzeneteket.
 
 ```python
 from a2a.server.agent_execution import AgentExecutor, RequestContext
@@ -94,8 +94,7 @@ from a2a.utils import new_task
 class WeatherExecutor(AgentExecutor):
     """An AgentExecutor that runs a PydanticAI Agent for weather."""
 
-    def __init__(self, runner: Runner, agent: Agent, card: AgentCard):
-        self.runner = runner
+    def __init__(self, agent: Agent, card: AgentCard):
         self._card = card
         self.agent = agent
 
@@ -129,26 +128,15 @@ import uvicorn
 from a2a.server.apps import A2AStarletteApplication
 from a2a.server.request_handlers import DefaultRequestHandler
 from a2a.server.tasks import InMemoryTaskStore
-from google.adk.artifacts import InMemoryArtifactService
-from google.adk.memory import InMemoryMemoryService
-from google.adk.runners import Runner
-from google.adk.sessions import InMemorySessionService
 
-runner = Runner(
-    app_name=weather_agent_card.name,
-    agent=weather_agent,
-    artifact_service=InMemoryArtifactService(),
-    session_service=InMemorySessionService(),
-    memory_service=InMemoryMemoryService(),
-)
-agent_executor = WeatherExecutor(runner, weather_agent, weather_agent_card)
+agent_executor = WeatherExecutor(weather_agent, weather_agent_card)
 
 request_handler = DefaultRequestHandler(
     agent_executor=agent_executor, task_store=InMemoryTaskStore()
 )
 
 a2a_app = A2AStarletteApplication(
-    agent_card=agent_card, http_handler=request_handler
+    agent_card=weather_agent_card, http_handler=request_handler
 )
 
 uvicorn.run(a2a_app.build(), host="localhost", port=10010)
@@ -156,7 +144,7 @@ uvicorn.run(a2a_app.build(), host="localhost", port=10010)
 
 ### FlightBookingAgent
 
-Járjunk el a `WeaherAgent`-hez hasonlóan, itt is legyen egy távoli MCP szerver, amelyet az ágens arra tud használni, hogy repülőgépjáratokat tudjon keresni és foglalni (tételezzük fel, hogy ez az MCP szerver a `http://localhost:8001/mcp` URL-n keresztül érhető el)
+Járjunk el a `WeatherAgent`-hez hasonlóan, itt is legyen egy távoli MCP szerver, amelyet az ágens arra tud használni, hogy repülőgépjáratokat tudjon keresni és foglalni (tételezzük fel, hogy ez az MCP szerver a `http://localhost:8001/mcp` URL-n keresztül érhető el)
 
 ```python
 from pydantic_ai import Agent
@@ -165,7 +153,7 @@ from pydantic_ai.mcp import MCPToolset
 flight_booking_mcp_toolset = MCPToolset('http://localhost:8001/mcp')
 
 flight_booking_agent = Agent(
-    model=LITELLM_MODEL,
+    model=MODEL,
     name='flight_booking_agent',
     instructions="""You are a specialized flight booking assistant. Your primary function is to utilize the provided tools to search for flights and book tickets in response to user queries. You must rely exclusively on these tools for data and refrain from inventing information. Ensure that all responses include the detailed output from the tools used and are formatted in Markdown""",
     toolsets=[flight_booking_mcp_toolset],
@@ -231,8 +219,7 @@ from a2a.utils import new_task
 class FlightBookingExecutor(AgentExecutor):
     """An AgentExecutor that runs a PydanticAI Agent for flight booking."""
 
-    def __init__(self, runner: Runner, agent: Agent, card: AgentCard):
-        self.runner = runner
+    def __init__(self, agent: Agent, card: AgentCard):
         self._card = card
         self.agent = agent
 
@@ -266,19 +253,8 @@ import uvicorn
 from a2a.server.apps import A2AStarletteApplication
 from a2a.server.request_handlers import DefaultRequestHandler
 from a2a.server.tasks import InMemoryTaskStore
-from google.adk.artifacts import InMemoryArtifactService
-from google.adk.memory import InMemoryMemoryService
-from google.adk.runners import Runner
-from google.adk.sessions import InMemorySessionService
 
-runner = Runner(
-    app_name=flight_booking_agent_card.name,
-    agent=flight_booking_agent,
-    artifact_service=InMemoryArtifactService(),
-    session_service=InMemorySessionService(),
-    memory_service=InMemoryMemoryService(),
-)
-agent_executor = FlightBookingExecutor(runner, flight_booking_agent, flight_booking_agent_card)
+agent_executor = FlightBookingExecutor(flight_booking_agent, flight_booking_agent_card)
 
 request_handler = DefaultRequestHandler(
     agent_executor=agent_executor, task_store=InMemoryTaskStore()

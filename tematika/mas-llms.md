@@ -11,9 +11,9 @@ Ez a fejezet a nagy nyelvi modellekre épülő autonóm ágensek közötti szabv
 
 ## MCP vs. kommunikációs protokollok
 
-A korábbi fejezetek során már megismerkedtünk az LLM-alapú ágensek fejlesztésével, amelyre számtalan keretrendszer (LangChain, PydanticAI, CrewAI, stb.) és modell (GPT, Gemini, Claude, stb.) közül választhatunk. Felmerül a kérdés, hogy hogyan lehet ezeket a különböző módon definiált ágensek mégis egy multiágens rendszerben használni. Ehhez ugyanis azt kell garantálni, hogy az ágensek egymás közötti interakciói minél egységesebbek legyenek, hogy a fejlesztőnek, aki összeszeretne kötni két ilyen LLM-ágenst, annak lehetőleg ne kelljen figyelembe venni, hogy hogyan definiálták azokat. Hasonló megfontolást már az MCP esetén is megfigyeltünk, ott ugyanis egységesíteni akarták az eszközök elérését és használatát. Most pedig nézzük meg, hogy miért van szükségünk külön kommunikációs protokollra és nem elegendő csak az MCP kibővítése:
+A korábbi fejezetek során már megismerkedtünk az LLM-alapú ágensek fejlesztésével, amelyre számtalan keretrendszer (LangChain, PydanticAI, CrewAI, stb.) és modell (GPT, Gemini, Claude, stb.) közül választhatunk. Felmerül a kérdés, hogy hogyan lehet ezeket a különböző módon definiált ágensek mégis egy multiágens rendszerben használni. Ehhez ugyanis azt kell garantálni, hogy az ágensek egymás közötti interakciói minél egységesebbek legyenek, hogy a fejlesztőnek, aki össze szeretne kötni két ilyen LLM-ágenst, annak lehetőleg ne kelljen figyelembe venni, hogy hogyan definiálták azokat. Hasonló megfontolást már az MCP esetén is megfigyeltünk, ott ugyanis egységesíteni akarták az eszközök elérését és használatát. Most pedig nézzük meg, hogy miért van szükségünk külön kommunikációs protokollra és nem elegendő csak az MCP kibővítése:
 
-| Szempont                  | Model Context Protocol (MCP)                | Kommunikációs protokkolok                                      |
+| Szempont                  | Model Context Protocol (MCP)                | Kommunikációs protokollok                                      |
 | :------------------------ | :------------------------------------------ | :------------------------------------------------------------- |
 | **Miket kötnek össze?**   | eszközöket, erőforrásokat ágensekkel        | ágenseket ágensekkel                                           |
 | **Mi a céljuk?**          | egységes eszközhívási interfész kialakítása | ágensek közötti kommunikáció és feladatmegosztás egységesítése |
@@ -23,7 +23,7 @@ Most pedig nézzük meg, hogy milyen kommunikációs protokollokat használhatun
 
 ## Agent Communication Protocol (ACP)
 
-Az első ilyen protokoll az **ACP**, amely a kliens-szerver architektúrát követi. Az **ACP** egy egységesen hívható API mögé rejti el az ágenseket, ezáltal a hívó felek számára láthatatlan marad az ágens pontos felépítése. Az **ACP** egységesíti azokat az üzenet struktúrákat, amelyeken keresztül az ágensek üzenhetnek egymásnak. A protokoll lehetővé teszi az ágensek felderítését, amely azt jelenti, hogy a webszolgáltatásokhoz hasonló módon kereshetővé vállnak az ágensek.
+Az első ilyen protokoll az **ACP**, amely a kliens-szerver architektúrát követi. Az **ACP** egy egységesen hívható API mögé rejti el az ágenseket, ezáltal a hívó felek számára láthatatlan marad az ágens pontos felépítése. Az **ACP** egységesíti azokat az üzenet struktúrákat, amelyeken keresztül az ágensek üzenhetnek egymásnak. A protokoll lehetővé teszi az ágensek felderítését, amely azt jelenti, hogy a webszolgáltatásokhoz hasonló módon kereshetővé válnak az ágensek.
 
 {: .warning }
 
@@ -51,7 +51,7 @@ Az **Agent Manifest** állomány az **ACP** protokoll ágens felderítést segí
     "capabilities": [
       {
         "name": "Book a flight",
-        "descripton": "Helps with booking flight given a criteria"
+        "description": "Helps with booking flight given a criteria"
       }
     ]
   }
@@ -60,7 +60,7 @@ Az **Agent Manifest** állomány az **ACP** protokoll ágens felderítést segí
 
 ## Agent to Agent (A2A)
 
-Az **A2A** a **Google** saját fejlesztésű nyíltforrású ágens kommunikációs protokollja. Az **ACP**-hez hasonlóan szerver-kliens architektúrát követi, ugyanakkor bevezeti feladat (_task_) fogalmát. A feladatokat olyan végrehajtatndó egységek, amelyek valamilyen eredménnyel (_artifact_) zárulnak, a feladatok végrehajtása teljesen aszinkron, így a feladatok állapota követhető egy azonosítón keresztül. Így tehát ez a protokoll nem csak egységesíti a kommunikáció menetét, hanem azt is definiálja, hogy az ágensek miképp adjanak egymásnak feladatokat és azokat miképp valósítsák meg.
+Az **A2A** a **Google** saját fejlesztésű nyíltforrású ágens kommunikációs protokollja. Az **ACP**-hez hasonlóan szerver-kliens architektúrát követi, ugyanakkor bevezeti feladat (_task_) fogalmát. A feladatok olyan végrehajtandó egységek, amelyek valamilyen eredménnyel (_artifact_) zárulnak, a feladatok végrehajtása teljesen aszinkron, így a feladatok állapota követhető egy azonosítón keresztül. Így tehát ez a protokoll nem csak egységesíti a kommunikáció menetét, hanem azt is definiálja, hogy az ágensek miképp adjanak egymásnak feladatokat és azokat miképp valósítsák meg.
 
 ### Kanonikus adatmodellek
 
@@ -78,7 +78,7 @@ Az **Agent Card** állomány az **A2A** protokoll ágens felderítést segítő 
   "name": "Flight Booking Agent",
   "description": "Helps book flights",
   "url": "http://localhost:10001/",
-  "verion": "1.0.0",
+  "version": "1.0.0",
   "capabilities": {
     "streaming": true,
     "pushNotifications": true,
@@ -86,11 +86,11 @@ Az **Agent Card** állomány az **A2A** protokoll ágens felderítést segítő 
   },
   "defaultInputModes": ["text", "text/plain"],
   "defaultOutputModes": ["text", "text/plain"],
-  "skils": [
+  "skills": [
     {
       "id": "book_flight",
       "name": "Book a flight",
-      "descripton": "Helps with booking flight given a criteria",
+      "description": "Helps with booking flight given a criteria",
       "tags": ["Book flights"],
       "examples": ["Book a flight from London to Berlin on June 20, 2026"]
     }
@@ -100,11 +100,11 @@ Az **Agent Card** állomány az **A2A** protokoll ágens felderítést segítő 
 
 ## Agent Net Protocol (ANP)
 
-Az **ANP** protokoll célja, hogy megteremtse a decentralizált, internet felett működő ágens interakciókat. A biztonságos együttműködését teszi a központba, amelynek egyik fő része, hogy az ágensek egyértelműen azonosítani képeseket magukat, ehhez digitális aláírásokat használnak, amellyel ellenőrizhető, hogy egy ágens valóban az, aminek kiadja magát. Hasonlóan az előző két protokollhoz ez is lehetővé teszi, hogy az ágensek egy egységes kommunikációs interfészt alkalmazzanak, ezáltal a különböző ágensek könnyedén tudnak egymással interakcióba lépni.
+Az **ANP** protokoll célja, hogy megteremtse a decentralizált, internet felett működő ágens interakciókat. A biztonságos együttműködését teszi a központba, amelynek egyik fő része, hogy az ágensek egyértelműen azonosítani képesek magukat, ehhez digitális aláírásokat használnak, amellyel ellenőrizhető, hogy egy ágens valóban az, aminek kiadja magát. Hasonlóan az előző két protokollhoz ez is lehetővé teszi, hogy az ágensek egy egységes kommunikációs interfészt alkalmazzanak, ezáltal a különböző ágensek könnyedén tudnak egymással interakcióba lépni.
 
 ### Agent Description
 
-Az **Agent Description** állomány az **ANP** protokoll ágens felderítést segítő leíró állománya, amelyet a protokoll szerint a `[domain]]/.well-known/agent-descriptions` URL-en keresztül bárki elérhet. Ez a leíró tartalmazza azokat az információkat, amelyek alapján meghatározható az ágens képességei, illetve az, hogy milyen bemeneteket képes fogadni és kimeneteket adni az ágens. A leíró sajátossága, hogy **JSON-LD** formátumot követ, amely lehetővé teszi, hogy szemantikus információk is rögzíthetőek az egyes ágensekhez.
+Az **Agent Description** állomány az **ANP** protokoll ágens felderítést segítő leíró állománya, amelyet a protokoll szerint a `[domain]/.well-known/agent-descriptions` URL-en keresztül bárki elérhet. Ez a leíró tartalmazza azokat az információkat, amelyek alapján meghatározható az ágens képességei, illetve az, hogy milyen bemeneteket képes fogadni és kimeneteket adni az ágens. A leíró sajátossága, hogy **JSON-LD** formátumot követ, amely lehetővé teszi, hogy szemantikus információk is rögzíthetőek az egyes ágensekhez.
 
 ```json
 {
@@ -158,7 +158,7 @@ A következőkben megnézünk 3 gyakran alkalmazott ágens topológiát.
 
 ### Lánc topológia
 
-A legegyszerűbb topológia, az ágensek egy determinisztikus adatfolyam mentén helyezkednek el, ahol előre definiált, melyik ágens, melyik ágens kimenetét kapja meg bemenetül. Amennyiben egy determinisztikus működést szeretnénk megvalósítani, akkor ezen topológia a legalkalasabb erre a célra.
+A legegyszerűbb topológia, az ágensek egy determinisztikus adatfolyam mentén helyezkednek el, ahol előre definiált, melyik ágens, melyik ágens kimenetét kapja meg bemenetül. Amennyiben egy determinisztikus működést szeretnénk megvalósítani, akkor ezen topológia a legalkalmasabb erre a célra.
 
 ![Chain topology]({{ site.baseurl }}/assets/chain-topology.png)
 
@@ -170,7 +170,7 @@ A második leggyakrabban alkalmazott architektúra, amelyben kiemelt szerepet ka
 
 ### Háló topológia
 
-Ez a topológia lehetővé teszi, hogy az ágensek közvetítők nélkül, közvetlenül tudjanak egymással kommunikálni. Bár ránézésre kialakítása egyszerűnek tűnhet, azonban a kommunikáció kötetlensége miatt a legkiszámíthatatlanabb, hiszen bármely két ágens interakcióba léphez akárhányszor egymással. Továbbá az is megnehezíti a feladatot, hogy az ágensek között megosztott kontextus kezelése sem egy egyszerű feladat.
+Ez a topológia lehetővé teszi, hogy az ágensek közvetítők nélkül, közvetlenül tudjanak egymással kommunikálni. Bár ránézésre kialakítása egyszerűnek tűnhet, azonban a kommunikáció kötetlensége miatt a legkiszámíthatatlanabb, hiszen bármely két ágens interakcióba léphet akárhányszor egymással. Továbbá az is megnehezíti a feladatot, hogy az ágensek között megosztott kontextus kezelése sem egy egyszerű feladat.
 
 ![Mesh topology]({{ site.baseurl }}/assets/mesh-topology.png)
 
@@ -180,7 +180,7 @@ Ez a topológia lehetővé teszi, hogy az ágensek közvetítők nélkül, közv
 
 > Áttekintés az ACP protokoll felépítéséről és gyakorlati példák.
 
-[2] **A2A:** [What is A2A protocol?](https://agentcommunicationprotocol.dev/introduction/welcome)
+[2] **A2A:** [What is A2A protocol?](https://a2a-protocol.org/latest/topics/what-is-a2a/)
 
 > Áttekintés az A2A protokoll felépítéséről és gyakorlati példák.
 

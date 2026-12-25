@@ -17,7 +17,7 @@ A modern, LLM-alapú MI-rendszerek egyik legnagyobb veszélye a felügyelet nél
 
 Most pedig nézzünk néhány gyakori használati esetet, amelyek során felmerül a védőkorlátok alkalmazásának lehetősége és létjogosultsága.
 
-#### 1) Személyes informcáió kiszivárgásának elkerülése (PII)
+#### 1) Személyes információ kiszivárgásának elkerülése (PII)
 
 A személyes információk kezelése egy alapvető adatvédelmi feladat, így ezen rendszerek használata közben is oda kell figyelnünk ezekre az adatokra. Ilyen adatnak számítanak az email címek, telefonszámok, IP címek és többek között a bankkártya számok is.
 
@@ -38,17 +38,17 @@ Először nézzünk meg néhány fontos definíciót:
 
 {: .note }
 
-> **Indirekt prompt injekció**: A prompt injekció speciális esete, ahol nem közvetlenül a modell kontextusát támadjuk, hanem csak elérjük, hogy a rendszer megbízható forrásként kezelt részébe beszirágtassuk a kártékony utasítást. Ezt követően már csak azt kell a támadónak megvárnia, hogy a rendszer előhívja ezt a kártékony utasítást és jóhiszeműen végrehajtsa. (pl.: _Egy webscraper eszköz segítségével letöltésre kerül az oldal tartalma, amelyen kártékony utasítás található, majd a modell kontextuásába beemelődik, így a modell végrehajtja az ott lévő utasítást, mivel az eszközből származó megbízható tartalomnak tekinti._)
+> **Indirekt prompt injekció**: A prompt injekció speciális esete, ahol nem közvetlenül a modell kontextusát támadjuk, hanem csak elérjük, hogy a rendszer megbízható forrásként kezelt részébe beszivárogtassuk a kártékony utasítást. Ezt követően már csak azt kell a támadónak megvárnia, hogy a rendszer előhívja ezt a kártékony utasítást és jóhiszeműen végrehajtsa. (pl.: _Egy webscraper eszköz segítségével letöltésre kerül az oldal tartalma, amelyen kártékony utasítás található, majd a modell kontextusába beemelődik, így a modell végrehajtja az ott lévő utasítást, mivel az eszközből származó megbízható tartalomnak tekinti._)
 
 A prompt injekció kivédése nem egy egyszerű feladat, ugyanis végtelen kombinációja lehet annak, hogyan érik el, hogy a kártékony utasítás a modell kontextusába kerüljön. A leggyakrabban alkalmazott módszerek valamilyen mintafelismerő módszert alkalmaznak, amelyben kombinálják a különféle szövegelemző algoritmusokat MI-alapú megoldásokkal (pl.: _LLM as a Judge_).
 
 #### 3) Veszélyes tartalom blokkolása
 
-A prompt injekcióhoz hasonlóan ezek felismerése sem mindig könnyű, további nehezítő tényező, hogy egy alapvetően veszélytelennek tűnő bemenetre a modell még is egy veszélyes kimenetet állít elő. Ezek kivédésére is leggyakrabban a mintafelismerő módszereket alkalmazzák.
+A prompt injekcióhoz hasonlóan ezek felismerése sem mindig könnyű, további nehezítő tényező, hogy egy alapvetően veszélytelennek tűnő bemenetre a modell mégis egy veszélyes kimenetet állít elő. Ezek kivédésére is leggyakrabban a mintafelismerő módszereket alkalmazzák.
 
 #### 4) Kimenet minőségének és pontosságának validálása
 
-Ez lényegében a modell által előállított tartalmak minőség ellenőrzését jelenti. Ez megvalósítható például a RAG rendszerek esetén is alkalmazott módszerek segítségével.
+Ez lényegében a modell által előállított tartalmak minőségellenőrzését jelenti. Ez megvalósítható például a RAG rendszerek esetén is alkalmazott módszerek segítségével.
 
 ## Human in the loop
 
@@ -66,4 +66,4 @@ Ez lényegében a modell által előállított tartalmak minőség ellenőrzés�
 
 [3] **Guardrails AI:** [The AI Reliability Platform](https://guardrailsai.com/)
 
-> Egy keretrendszer, amely a védőkorlátok alkalmazását teszi elérhetővé LLM-alapú szolgálatások számára.
+> Egy keretrendszer, amely a védőkorlátok alkalmazását teszi elérhetővé LLM-alapú szolgáltatások számára.
